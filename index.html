@@ -279,9 +279,9 @@ if(typeof document!=="undefined"){
       for(const L of locks){
         for(let j=1;j<=S;j++){
           const p=j/S;
-          if(P.press>.01&&vx){const dx=L.nx[j]-P.x,dy=L.ny[j]-P.y;L.vel[j]+=vx*.22*(.3+.7*p)*Math.exp(-dx*dx/9800-dy*dy/34000)*P.press}
+          if(P.press>.01&&vx){const dx=L.nx[j]-P.x,dy=L.ny[j]-P.y;L.vel[j]+=vx*.12*(.3+.7*p)*Math.exp(-dx*dx/9800-dy*dy/34000)*P.press}
           const o=L.off[j];
-          L.vel[j]=(L.vel[j]-.004*o+.18*(L.off[j-1]-2*o+(j<S?L.off[j+1]:o)))*.82;
+          L.vel[j]=(L.vel[j]-.0003*o+.06*(L.off[j-1]-2*o+(j<S?L.off[j+1]:o)))*.88;
         }
         for(let j=1;j<=S;j++){const m=150*j/S;L.off[j]=Math.max(-m,Math.min(m,L.off[j]+L.vel[j]))}
       }
