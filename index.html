@@ -331,8 +331,8 @@ float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*noise(p);p=p*2.03+ve
 float tint(float field,float w){return (1.-smoothstep(-.1,.1,field-w*1.25))*step(.01,w);}
 void main(){
   vec2 uv=gl_FragCoord.xy/uRes.y;float asp=uRes.x/uRes.y,y=1.-uv.y,tip=pow(y,1.3);
-  /* なでた所は、動かした向きへ髪が寄る（毛先ほど大きく） */
-  vec2 d=uv-uP;float x=uv.x-uTw*exp(-dot(d,d)/.05)*.05*(.4+.6*tip);
+  /* なでた所は、動かした向きへ髪がわずかに寄る（毛先ほど大きく） */
+  vec2 d=uv-uP;float x=uv.x-uTw*exp(-dot(d,d)/.05)*.015*(.4+.6*tip);
   /* 揺れ：根元は動かず、毛先ほど大きくゆっくり揺れる */
   float sway=(sin(y*3.2-uT*.55+x*2.)*.035+sin(y*7.-uT*.9+x*5.+1.7)*.012+(fbm(vec2(x*1.5,uT*.08))-.44)*.12)*tip;
   float xs=x+sway;xs+=(fbm(vec2(xs*6.,y*1.2-uT*.05))-.44)*.03*tip;
@@ -371,7 +371,7 @@ void main(){
   /* 波紋：触れた点（uRip の x,y）から輪が外へ広がり、通った所の模様を押し引きする。uRip の z は触れた時刻。輪は約4秒で消える */
   for(int i=0;i<6;i++){
     vec3 rp=uRip[i];float age=uT-rp.z;
-    if(rp.z>0.&&age<4.){vec2 d=uv0-rp.xy;float r=length(d)+.0001,x=r-age*.26,wv=sin(x*46.)*exp(-x*x/.009)*exp(-age*1.1);uv+=d/r*wv*.04;crest+=wv;}
+    if(rp.z>0.&&age<4.){vec2 d=uv0-rp.xy;float r=length(d)+.0001,x=r-age*.26,wv=sin(x*46.)*exp(-x*x/.009)*exp(-age*1.1);uv+=d/r*wv*.016;crest+=wv;}
   }
   vec2 p=uv*1.0;
   /* 模様を模様でゆがめる処理を2回重ねて、とろみのある液体が混ざる筋を作る（うねりは大きく、ゆるやかに） */
@@ -398,8 +398,8 @@ void main(){
   float h=f+.5*r.x;vec3 n=normalize(vec3(-dFdx(h),-dFdy(h),4.5/uRes.y)),L=normalize(vec3(-.4,.6,.7));
   col*=.92+.11*dot(n,L);col+=pow(max(reflect(-L,n).z,0.),16.)*.12;
 #endif
-  /* 波紋の山と谷に、薄い明暗を付ける */
-  col+=crest*.13;
+  /* 波紋の山と谷に、ごく薄い明暗を付ける */
+  col+=crest*.05;
   gl_FragColor=vec4(col,1.);
 }`;
   const KEYS=Object.keys(TYPES);
@@ -441,13 +441,13 @@ void main(){
       if(!v){hideTimer=setTimeout(()=>{on=false},1300);return}
       if(on)return;on=true;prev=0;still?paint():requestAnimationFrame(frame);
     }
-    /* 触れたときの反応。opt.comb：動かした向きへ寄せる（髪）。opt.ripple：触れた点と、動かした道筋の約70pxごとに波紋を出す（カラー剤） */
+    /* 触れたときの反応。opt.comb：動かした向きへ寄せる（髪）。opt.ripple：触れた点と、動かした道筋の約240pxごとに弱い波紋を出す（カラー剤） */
     function stir(x,y,start){
       if(!on)return;
       const H=innerHeight,sp=start||lx<0?0:x-lx,dist=start||lx<0?0:Math.hypot(x-lx,y-ly);
       px=x/H;py=1-y/H;lx=x;ly=y;
       if(opt.comb)twist=Math.max(-2.6,Math.min(2.6,twist+sp*.012));
-      if(opt.ripple){moved+=dist;if(start||moved>70){moved=0;rip.set([px,py,t],ripAt*3);ripAt=(ripAt+1)%6}}
+      if(opt.ripple){moved+=dist;if(start||moved>240){moved=0;rip.set([px,py,t],ripAt*3);ripAt=(ripAt+1)%6}}
     }
     addEventListener("resize",size);size();
     if(!still){
